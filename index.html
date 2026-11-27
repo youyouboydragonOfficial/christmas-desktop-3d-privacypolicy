@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Christmas Desktop 3D | プライバシーポリシー・安全設計のご案内</title>
+  <meta name="description" content="Windows向け3Dデスクトップ背景＆雪・除雪アプリ『Christmas Desktop 3D』の公式プライバシーポリシーおよび安全設計ページです。" />
+  <link rel="icon" type="image/png" href="./assets/app-icon.png" />
+  <style>
+    :root {
+      --bg-night: #050b18;
+      --bg-deep: #0b162c;
+      --card: rgba(12, 22, 42, 0.74);
+      --card-solid: #0f1b33;
+      --border: rgba(255, 225, 145, 0.22);
+      --border-soft: rgba(148, 163, 184, 0.18);
+      --gold: #fcd34d;
+      --amber: #f59e0b;
+      --crimson: #ef4444;
+      --emerald: #34d399;
+      --ice: #93c5fd;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --dim: #94a3b8;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background: radial-gradient(circle at 50% 0%, #102549 0%, #071022 48%, #040812 100%);
+      font-family: "Segoe UI", "Yu Gothic UI", "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+      line-height: 1.72;
+      overflow-x: hidden;
+    }
+
+    /* Fullscreen Interactive Aurora + Snow + Santa Canvas */
+    #fx-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Decorative Top Fairy Lights Garland */
+    .garland-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 20px;
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 12px 0;
+      pointer-events: none;
+      z-index: 40;
+      overflow: hidden;
+    }
+    .garland-bulb {
+      width: 9px;
+      height: 12px;
+      border-radius: 50% 50% 55% 55%;
+      background: var(--c);
+      box-shadow: 0 0 8px 2px var(--c), 0 0 18px 4px var(--c);
+      animation: bulbPulse 2.4s ease-in-out infinite;
+      animation-delay: var(--d);
+      flex-shrink: 0;
+    }
+    @keyframes bulbPulse {
+      0%, 100% { opacity: 0.35; transform: translateY(0) scale(0.92); }
+      50% { opacity: 1; transform: translateY(2px) scale(1.12); }
+    }
+
+    /* Sticky Top Glass Navbar */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      backdrop-filter: blur(14px);
+      background: rgba(6, 13, 28, 0.78);
+      border-bottom: 1px solid rgba(255, 224, 130, 0.18);
+      padding: 16px 20px 12px;
+    }
+    .nav-inner {
+      max-width: 1060px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      text-decoration: none;
+      color: var(--text);
+    }
+    .brand img {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);
+      border: 1px solid rgba(255, 224, 130, 0.45);
+    }
+    .brand-title {
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: 0.02em;
+      display: block;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--gold);
+      display: block;
+      margin-top: -2px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      transition: color 0.18s ease;
+    }
+    .nav-links a:hover { color: var(--gold); }
+
+    .nav-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .pill-btn {
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .pill-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: var(--gold);
+      transform: translateY(-1px);
+    }
+    .pill-btn.active {
+      background: linear-gradient(135deg, rgba(220, 38, 38, 0.55), rgba(245, 158, 11, 0.48));
+      border-color: rgba(253, 224, 71, 0.65);
+    }
+
+    /* Layout Container */
+    main {
+      position: relative;
+      z-index: 2;
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 36px 20px 84px;
+    }
+
+    /* Hero Section */
+    .hero {
+      position: relative;
+      padding: 40px 32px;
+      border-radius: 24px;
+      background: linear-gradient(145deg, rgba(14, 27, 54, 0.84), rgba(34, 15, 30, 0.72));
+      border: 1px solid var(--border);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(14px);
+      display: grid;
+      grid-template-columns: 1.35fr 0.9fr;
+      gap: 28px;
+      align-items: center;
+      overflow: hidden;
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: -40% auto auto -20%;
+      width: 420px;
+      height: 420px;
+      background: radial-gradient(circle, rgba(52, 211, 153, 0.14), transparent 65%);
+      pointer-events: none;
+      animation: auroraDrift 11s ease-in-out infinite alternate;
+    }
+    @keyframes auroraDrift {
+      from { transform: translate(0, 0) scale(1); }
+      to { transform: translate(80px, 35px) scale(1.18); }
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .tag {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(52, 211, 153, 0.14);
+      color: #a7f3d0;
+      border: 1px solid rgba(52, 211, 153, 0.35);
+    }
+    .tag.gold {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fde68a;
+      border-color: rgba(245, 158, 11, 0.4);
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(26px, 4vw, 38px);
+      line-height: 1.25;
+      font-weight: 800;
+      background: linear-gradient(120deg, #ffffff 15%, #fde68a 55%, #fca5a5 95%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero-desc {
+      margin: 0 0 22px;
+      color: var(--muted);
+      font-size: 15px;
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .btn-primary {
+      text-decoration: none;
+      background: linear-gradient(135deg, #dc2626, #ea580c);
+      color: #fff;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 11px 20px;
+      border-radius: 12px;
+      border: 1px solid rgba(254, 202, 202, 0.45);
+      box-shadow: 0 10px 24px rgba(220, 38, 38, 0.36);
+      transition: transform 0.16s ease, filter 0.16s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+    }
+    .btn-primary:hover { transform: translateY(-2px); filter: brightness(1.08); }
+    .btn-secondary {
+      text-decoration: none;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 14px;
+      padding: 11px 18px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      transition: transform 0.16s ease, background 0.16s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+    }
+    .btn-secondary:hover { transform: translateY(-2px); background: rgba(255, 255, 255, 0.16); }
+
+    /* Hero Right: Emblem & Live Christmas Countdown */
+    .hero-side {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      position: relative;
+      z-index: 1;
+    }
+    .emblem-wrap {
+      position: relative;
+      width: 132px;
+      height: 132px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: floatEmblem 4.2s ease-in-out infinite;
+    }
+    @keyframes floatEmblem {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+    .emblem-glow {
+      position: absolute;
+      inset: -12px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(251, 191, 36, 0.38), rgba(220, 38, 38, 0.18) 55%, transparent 72%);
+      filter: blur(8px);
+      animation: pulseHalo 3s ease-in-out infinite;
+    }
+    @keyframes pulseHalo {
+      0%, 100% { transform: scale(0.96); opacity: 0.75; }
+      50% { transform: scale(1.08); opacity: 1; }
+    }
+    .emblem-img {
+      position: relative;
+      width: 116px;
+      height: 116px;
+      border-radius: 26px;
+      border: 2px solid rgba(253, 224, 71, 0.55);
+      box-shadow: 0 18px 38px rgba(0, 0, 0, 0.55);
+    }
+
+    .countdown-box {
+      width: 100%;
+      background: rgba(8, 16, 33, 0.86);
+      border: 1px solid rgba(253, 224, 71, 0.38);
+      border-radius: 16px;
+      padding: 14px 16px;
+      text-align: center;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4);
+    }
+    .cd-label { font-size: 12px; font-weight: 700; color: var(--gold); }
+    .cd-days {
+      font-size: 30px;
+      font-weight: 900;
+      margin: 2px 0;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 0 16px rgba(253, 230, 138, 0.45);
+    }
+    .cd-clock {
+      font-size: 12px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Section Headings */
+    .section-head {
+      margin: 56px 0 20px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .section-head h2 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 800;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .section-sub {
+      color: var(--dim);
+      font-size: 13px;
+    }
+
+    /* Highlight Grid */
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+    .feat-card {
+      background: var(--card);
+      border: 1px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 20px 18px;
+      backdrop-filter: blur(10px);
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+    .feat-card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(253, 224, 71, 0.45);
+      box-shadow: 0 16px 34px rgba(0, 0, 0, 0.42);
+    }
+    .feat-icon {
+      font-size: 26px;
+      margin-bottom: 10px;
+      display: inline-block;
+    }
+    .feat-card h3 {
+      margin: 0 0 8px;
+      font-size: 15.5px;
+      color: #fde68a;
+    }
+    .feat-card p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.62;
+    }
+
+    /* Policy Document Card */
+    .policy-card {
+      background: rgba(10, 19, 38, 0.88);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 34px 36px;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.48);
+    }
+    .policy-meta {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 14px 18px;
+      margin-bottom: 26px;
+    }
+    .meta-k { font-size: 11px; color: var(--dim); display: block; }
+    .meta-v { font-size: 13.5px; font-weight: 700; color: var(--text); }
+
+    .article {
+      padding: 18px 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .article:first-of-type { border-top: none; padding-top: 4px; }
+    .article h3 {
+      margin: 0 0 8px;
+      font-size: 17px;
+      font-weight: 700;
+      color: #fef3c7;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .article-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 26px;
+      height: 26px;
+      padding: 0 7px;
+      border-radius: 8px;
+      background: rgba(220, 38, 38, 0.35);
+      border: 1px solid rgba(248, 113, 113, 0.5);
+      color: #fecaca;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .article p, .article li {
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .article ul {
+      margin: 8px 0 4px;
+      padding-left: 20px;
+    }
+    .article li { margin-bottom: 5px; }
+    code {
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      color: #fde68a;
+      word-break: break-all;
+    }
+
+    /* Contact Card */
+    .contact-card {
+      margin-top: 28px;
+      border-radius: 18px;
+      padding: 22px 24px;
+      background: linear-gradient(135deg, rgba(20, 36, 68, 0.84), rgba(16, 52, 42, 0.62));
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    /* Scroll Reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.65s ease, transform 0.65s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    footer {
+      position: relative;
+      z-index: 2;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(4, 8, 18, 0.85);
+      padding: 26px 20px 38px;
+      text-align: center;
+      color: var(--dim);
+      font-size: 12.5px;
+    }
+    footer a { color: var(--gold); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; padding: 28px 22px; }
+      .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 560px) {
+      .grid-4 { grid-template-columns: 1fr; }
+      .policy-card { padding: 22px 18px; }
+      .nav-links { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .garland-bulb, .emblem-wrap, .emblem-glow, .hero::after { animation: none !important; }
+      .reveal { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="fx-canvas" aria-hidden="true"></canvas>
+  <div class="garland-bar" id="garland-bar" aria-hidden="true"></div>
+
+  <header class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="#top">
+        <img src="./assets/app-icon.png" alt="Christmas Desktop 3D Icon" />
+        <div>
+          <span class="brand-title">Christmas Desktop 3D</span>
+          <span class="brand-sub" data-i18n="brandSub">Microsoft Store 公式プライバシー＆安全情報</span>
+        </div>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#safety" data-i18n="navSafety">安全設計</a>
+        <a href="#privacy" data-i18n="navPrivacy">プライバシーポリシー</a>
+        <a href="#contact" data-i18n="navContact">お問い合わせ</a>
+      </nav>
+
+      <div class="nav-controls">
+        <button class="pill-btn active" id="btn-fx" type="button">❄️ <span data-i18n="fxOn">雪・サンタ演出 ON</span></button>
+        <button class="pill-btn" id="btn-santa" type="button">🎅 <span data-i18n="callSanta">サンタを飛ばす</span></button>
+        <button class="pill-btn" id="btn-lang" type="button">🌐 EN / 日本語</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero reveal visible">
+      <div>
+        <div class="badge-row">
+          <span class="tag" data-i18n="badgeZero">🔒 個人情報収集ゼロ</span>
+          <span class="tag" data-i18n="badgeNoAds">🚫 広告・トラッキングなし</span>
+          <span class="tag gold" data-i18n="badgeStore">🪟 Windows 10 / 11 対応</span>
+        </div>
+        <h1 data-i18n="heroTitle">デスクトップに雪と温かな冬夜景を。<br>プライバシーを守る安心設計。</h1>
+        <p class="hero-desc" data-i18n="heroDesc">
+          『Christmas Desktop 3D』は、Windows のシステムファイルを書き換えることなく壁紙・タスクバー上へ美しい3Dクリスマス装飾と優しい雪を届けるデスクトップアプリです。ユーザーデータや操作履歴を外部へ送信することはありません。
+        </p>
+        <div class="cta-row">
+          <a class="btn-primary" href="#privacy" data-i18n="ctaPolicy">📜 プライバシーポリシーを読む</a>
+          <a class="btn-secondary" href="#safety" data-i18n="ctaSafety">🛡️ アプリの安全設計を見る</a>
+        </div>
+      </div>
+
+      <div class="hero-side">
+        <div class="emblem-wrap">
+          <div class="emblem-glow"></div>
+          <img class="emblem-img" src="./assets/app-icon.png" alt="Christmas Desktop 3D App Emblem" />
+        </div>
+        <div class="countdown-box" aria-live="polite">
+          <div class="cd-label" id="cd-title">🎄 クリスマス (12/25) まで</div>
+          <div class="cd-days" id="cd-days">あと --日</div>
+          <div class="cd-clock" id="cd-sub">次の日まで --:--:--</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 Safety / Feature Highlights -->
+    <div class="section-head reveal" id="safety">
+      <h2 data-i18n="safetyHeading">🛡️ 安心してお使いいただくための設計</h2>
+      <span class="section-sub" data-i18n="safetySub">Microsoft Store 基準に準拠した透明性の高い動作仕様</span>
+    </div>
+
+    <section class="grid-4">
+      <article class="feat-card reveal">
+        <span class="feat-icon">🔒</span>
+        <h3 data-i18n="f1Title">個人情報の収集ゼロ</h3>
+        <p data-i18n="f1Body">氏名・メールアドレス・位置情報・IPログ・端末識別子・操作履歴などの個人データを収集・保存・共有することは一切ありません。</p>
+      </article>
+      <article class="feat-card reveal">
+        <span class="feat-icon">🌐</span>
+        <h3 data-i18n="f2Title">時刻同期のみの最小通信</h3>
+        <p data-i18n="f2Body">カウントダウン日付を正確に保つ目的のみで公開サーバーへ HTTPS HEAD 照合を行い、HTTP Date ヘッダーのみを参照します。</p>
+      </article>
+      <article class="feat-card reveal">
+        <span class="feat-icon">💾</span>
+        <h3 data-i18n="f3Title">設定は端末内にのみ保存</h3>
+        <p data-i18n="f3Body">置物の場所・雪の量・背景テーマはすべてご自身の PC 内のローカルフォルダにのみ保存され、いつでもリセット／削除できます。</p>
+      </article>
+      <article class="feat-card reveal">
+        <span class="feat-icon">🪟</span>
+        <h3 data-i18n="f4Title">終了で元のデスクトップへ</h3>
+        <p data-i18n="f4Body">OSシステムファイルやレジストリを恒久的に変更せず、アプリ終了時は自動で元の Windows 壁紙とデスクトップ状態へ復元します。</p>
+      </article>
+    </section>
+
+    <!-- Privacy Policy Body -->
+    <div class="section-head reveal" id="privacy">
+      <h2 data-i18n="policyHeading">📜 プライバシーポリシー (Privacy Policy)</h2>
+      <span class="section-sub" data-i18n="policyUpdated">最終更新日: 2026年11月27日</span>
+    </div>
+
+    <section class="policy-card reveal">
+      <div class="policy-meta">
+        <div>
+          <span class="meta-k" data-i18n="metaAppK">対象アプリケーション</span>
+          <span class="meta-v">Christmas Desktop 3D</span>
+        </div>
+        <div>
+          <span class="meta-k" data-i18n="metaPubK">開発者 / パブリッシャー</span>
+          <span class="meta-v">youyouboydragonOfficial (youyouboy_ドラゴンオフィス)</span>
+        </div>
+        <div>
+          <span class="meta-k" data-i18n="metaPlatK">対応プラットフォーム</span>
+          <span class="meta-v">Windows 10 / 11 (x64 · Microsoft Store / MSIX)</span>
+        </div>
+        <div>
+          <span class="meta-k" data-i18n="metaDateK">制定・最終改定日</span>
+          <span class="meta-v" data-i18n="metaDateV">2026年11月27日</span>
+        </div>
+      </div>
+
+      <div id="policy-ja">
+        <div class="article">
+          <h3><span class="article-num">1</span> 基本方針および収集しない情報</h3>
+          <p>
+            開発者 <strong>youyouboydragonOfficial</strong>（以下「当方」）は、Windows 用アプリケーション『Christmas Desktop 3D』（以下「本アプリ」）において、ユーザーのプライバシーを最大限に尊重します。本アプリは、以下の情報を含め、個人を特定できる情報（PII）や利用状況を<strong>一切収集・保存・送信・販売・第三者提供しません</strong>。
+          </p>
+          <ul>
+            <li>氏名、住所、電話番号、メールアドレス等の連絡先情報</li>
+            <li>アカウント認証情報、端末固有ID、広告識別子、IPアドレスログ</li>
+            <li>ユーザーの操作ログ、キーボード入力、画面キャプチャ、ファイル一覧</li>
+            <li>広告配信SDK、アクセス解析SDK（Google Analytics 等）、クラッシュトラッキング送信機能</li>
+          </ul>
+        </div>
+
+        <div class="article">
+          <h3><span class="article-num">2</span> 外部ネットワーク通信の目的と範囲</h3>
+          <p>
+            本アプリは、「クリスマス (12/25) まであと何日」カウントダウン表示を端末ローカル時刻のズレに影響されず正確に表示するためだけに、最小限の外部通信を行います。
+          </p>
+          <ul>
+            <li><strong>時刻同期通信</strong>：起動時および一定間隔で公開サーバー（<code>https://www.google.com</code> / <code>https://www.cloudflare.com</code> / <code>https://www.microsoft.com</code>）へ匿名の HTTPS <code>HEAD</code> リクエストを送信し、レスポンスヘッダーの <code>Date</code> 時刻値のみを読み取ります。この通信にユーザー情報や端末情報は一切含まれません。</li>
+            <li><strong>オフライン時の動作</strong>：インターネットに接続できない環境、または外部時刻と照合できない場合は通信を待機・強制せず、誤った日数を表示しないようカウントダウンウィジェットのみ自動で非表示にします。</li>
+            <li><strong>カスタム背景画像</strong>：設定画面からユーザーご自身が明示的に選択した壁紙用画像ファイルは、端末内の画面描画にのみ利用され、当方や外部サーバーへアップロードされることはありません。</li>
+          </ul>
+        </div>
+
+        <div class="article">
+          <h3><span class="article-num">3</span> 端末内ローカルデータの保存と削除</h3>
+          <p>
+            本アプリは、雪の設定・積雪量・カウントダウン位置・3D装飾アイテムの配置情報やウィンドウ位置を次回起動時に復元するため、ユーザーご自身の Windows 端末内のローカルディレクトリ（<code>%APPDATA%\Christmas Desktop 3D\christmas-desktop-config.json</code> および自動復旧用バックアップ <code>.bak</code>）にのみ設定ファイルを保存します。
+          </p>
+          <p>
+            これらのデータはすべてユーザーの端末内のみにとどまり、設定画面の「初期配置に戻す」ボタン、設定フォルダからの削除、またはアプリのアンインストールによっていつでも完全に削除できます。
+          </p>
+        </div>
+
+        <div class="article">
+          <h3><span class="article-num">4</span> Windows デスクトップ連携と安全性</h3>
+          <p>
+            本アプリは、デスクトップアイコンの背面にクリスマス背景を表示し、タスクバー上に雪エフェクトを重ねるために、バンドルされたネイティブ補助プログラム（<code>WallpaperHelper.exe</code>）および標準的な Windows ウィンドウAPI（<code>user32.dll</code>）を使用します。システムファイルの改変やスタートアップへの無断登録は行わず、アプリの終了時には元の壁紙・デスクトップ表示へ自動的に復帰します。
+          </p>
+        </div>
+
+        <div class="article">
+          <h3><span class="article-num">5</span> お子様のプライバシー保護</h3>
+          <p>
+            本アプリは全年齢向けに設計されており、13歳未満（または各法域における同意年齢未満）のお子様を含め、いかなるユーザーからも個人情報を意図的・非意図的を問わず収集することはありません。
+          </p>
+        </div>
+
+        <div class="article">
+          <h3><span class="article-num">6</span> ポリシーの改定およびお問い合わせ窓口</h3>
+          <p>
+            本プライバシーポリシーは、アプリのアップデートや法令・ストアガイドラインの改定に応じて内容を見直すことがあります。変更後のポリシーは本ページに掲載した時点から効力を生じるものとします。
+          </p>
+        </div>
+      </div>
+
+      <div id="policy-en" style="display:none;">
+        <div class="article">
+          <h3><span class="article-num">1</span> Overview &amp; Zero Personal Data Collection</h3>
+          <p>
+            <strong>youyouboydragonOfficial</strong> ("Developer") respects your privacy. <em>Christmas Desktop 3D</em> (the "App") does <strong>not collect, store, transmit, sell, or share any personally identifiable information (PII) or telemetry</strong>, including:
+          </p>
+          <ul>
+            <li>Names, email addresses, physical locations, device identifiers, or user accounts</li>
+            <li>Keystrokes, screenshots, desktop file contents, or usage analytics</li>
+            <li>Third-party advertising SDKs or behavioral tracking libraries</li>
+          </ul>
+        </div>
+
+        <div class="article">
+          <h3><span class="article-num">2</span> External Network Requests (Time Sync Only)</h3>
+          <p>
+            To keep the "Days until Christmas (Dec 25)" countdown accurate even if a device clock drifts, the App sends anonymous HTTPS <code>HEAD</code> requests exclusively to public endpoints (<code>https://www.google.com</code>, <code>https://www.cloudflare.com</code>, and <code>https://www.microsoft.com</code>) and reads only the HTTP <code>Date</code> response header. No user or device identifiers are transmitted. When offline, the App stays local and hides the countdown cleanly. Any custom wallpaper image selected by the user is rendered locally and is never uploaded.
+          </p>
+        </div>
+
+        <div class="article">
+          <h3><span class="article-num">3</span> Local Configuration Storage</h3>
+          <p>
+            Snow settings, placed 3D ornament coordinates, countdown position, and window preferences are stored exclusively on your local PC inside <code>%APPDATA%\Christmas Desktop 3D\christmas-desktop-config.json</code> (with local <code>.bak</code> safety backup). You can reset or delete these settings at any time inside the App settings or by uninstalling the App.
+          </p>
+        </div>
+
+        <div class="article">
+          <h3><span class="article-num">4</span> Windows Desktop Integration &amp; Safety</h3>
+          <p>
+            The bundled native helper (<code>WallpaperHelper.exe</code>) uses standard Windows <code>user32.dll</code> APIs solely to position the animated backdrop behind desktop icons without modifying OS system files or persistent system settings. Exiting the App automatically restores your original Windows wallpaper.
+          </p>
+        </div>
+
+        <div class="article">
+          <h3><span class="article-num">5</span> Children's Privacy</h3>
+          <p>
+            The App is safe for all ages and does not knowingly or unknowingly collect personal information from children under 13 or any other users.
+          </p>
+        </div>
+
+        <div class="article">
+          <h3><span class="article-num">6</span> Policy Updates &amp; Contact</h3>
+          <p>
+            This Privacy Policy may be updated alongside future application releases or regulatory changes. Any updates take effect immediately upon publication on this page.
+          </p>
+        </div>
+      </div>
+
+      <div class="contact-card" id="contact">
+        <div>
+          <strong style="font-size:15px; color:#fef3c7;" data-i18n="contactTitle">📮 お問い合わせ・サポート窓口</strong>
+          <p style="margin:4px 0 0; font-size:13px; color:var(--muted);" data-i18n="contactBody">
+            本アプリおよびプライバシーに関するご質問・ご要望は、Microsoft Store 製品ページのサポートリンク、または開発者（youyouboydragonOfficial）の公式サポート窓口までご連絡ください。
+          </p>
+        </div>
+        <a
+          class="btn-secondary"
+          href="https://github.com/youyouboydragonOfficial/christmas-desktop-3d-privacypolicy/issues"
+          target="_blank"
+          rel="noopener noreferrer"
+          data-i18n="contactBtn"
+        >💬 サポート窓口 (GitHub Issues)</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p style="margin:0 0 6px;">&copy; 2026 youyouboydragonOfficial (youyouboy_ドラゴンオフィス). All rights reserved.</p>
+    <p style="margin:0;">
+      Christmas Desktop 3D · <a href="#top" data-i18n="backTop">ページトップへ戻る</a> · <a href="#privacy" data-i18n="navPrivacyFooter">プライバシーポリシー</a>
+    </p>
+  </footer>
+
+  <script>
+    // 1. Top Garland Fairy Lights
+    const garlandEl = document.getElementById('garland-bar');
+    const bulbPalette = ['#ff4d6d', '#ffd166', '#06d6a0', '#38bdf8', '#c084fc', '#fb923c'];
+    function buildGarland() {
+      if (!garlandEl) return;
+      const count = Math.max(14, Math.min(48, Math.floor(window.innerWidth / 34)));
+      garlandEl.innerHTML = '';
+      for (let i = 0; i < count; i++) {
+        const b = document.createElement('span');
+        b.className = 'garland-bulb';
+        b.style.setProperty('--c', bulbPalette[i % bulbPalette.length]);
+        b.style.setProperty('--d', `${((i % 7) * 0.28).toFixed(2)}s`);
+        garlandEl.appendChild(b);
+      }
+    }
+    buildGarland();
+    window.addEventListener('resize', buildGarland);
+
+    // 2. Bilingual Switch (JA / EN)
+    let currentLang = 'ja';
+    const I18N = {
+      ja: {
+        brandSub: 'Microsoft Store 公式プライバシー＆安全情報',
+        navSafety: '安全設計',
+        navPrivacy: 'プライバシーポリシー',
+        navContact: 'お問い合わせ',
+        fxOn: '雪・サンタ演出 ON',
+        fxOff: '演出停止中',
+        callSanta: 'サンタを飛ばす',
+        badgeZero: '🔒 個人情報収集ゼロ',
+        badgeNoAds: '🚫 広告・トラッキングなし',
+        badgeStore: '🪟 Windows 10 / 11 対応',
+        heroTitle: 'デスクトップに雪と温かな冬夜景を。<br>プライバシーを守る安心設計。',
+        heroDesc: '『Christmas Desktop 3D』は、Windows のシステムファイルを書き換えることなく壁紙・タスクバー上へ美しい3Dクリスマス装飾と優しい雪を届けるデスクトップアプリです。ユーザーデータや操作履歴を外部へ送信することはありません。',
+        ctaPolicy: '📜 プライバシーポリシーを読む',
+        ctaSafety: '🛡️ アプリの安全設計を見る',
+        safetyHeading: '🛡️ 安心してお使いいただくための設計',
+        safetySub: 'Microsoft Store 基準に準拠した透明性の高い動作仕様',
+        f1Title: '個人情報の収集ゼロ',
+        f1Body: '氏名・メールアドレス・位置情報・IPログ・端末識別子・操作履歴などの個人データを収集・保存・共有することは一切ありません。',
+        f2Title: '時刻同期のみの最小通信',
+        f2Body: 'カウントダウン日付を正確に保つ目的のみで公開サーバーへ HTTPS HEAD 照合を行い、HTTP Date ヘッダーのみを参照します。',
+        f3Title: '設定は端末内にのみ保存',
+        f3Body: '置物の場所・雪の量・背景テーマはすべてご自身の PC 内のローカルフォルダにのみ保存され、いつでもリセット／削除できます。',
+        f4Title: '終了で元のデスクトップへ',
+        f4Body: 'OSシステムファイルやレジストリを恒久的に変更せず、アプリ終了時は自動で元の Windows 壁紙とデスクトップ状態へ復元します。',
+        policyHeading: '📜 プライバシーポリシー (Privacy Policy)',
+        policyUpdated: '最終更新日: 2026年11月27日',
+        metaAppK: '対象アプリケーション',
+        metaPubK: '開発者 / パブリッシャー',
+        metaPlatK: '対応プラットフォーム',
+        metaDateK: '制定・最終改定日',
+        metaDateV: '2026年11月27日',
+        contactTitle: '📮 お問い合わせ・サポート窓口',
+        contactBody: '本アプリおよびプライバシーに関するご質問・ご要望は、Microsoft Store 製品ページのサポートリンク、または開発者（youyouboydragonOfficial）の公式サポート窓口までご連絡ください。',
+        contactBtn: '💬 サポート窓口 (GitHub Issues)',
+        backTop: 'ページトップへ戻る',
+        navPrivacyFooter: 'プライバシーポリシー'
+      },
+      en: {
+        brandSub: 'Official Privacy Policy & Safety Information',
+        navSafety: 'Safety Design',
+        navPrivacy: 'Privacy Policy',
+        navContact: 'Contact',
+        fxOn: 'Snow & Santa FX ON',
+        fxOff: 'FX Paused',
+        callSanta: 'Fly Santa',
+        badgeZero: '🔒 Zero Personal Data Collected',
+        badgeNoAds: '🚫 No Ads or Tracking',
+        badgeStore: '🪟 Windows 10 / 11 Ready',
+        heroTitle: 'A Cozy 3D Winter Desktop.<br>Built With Strict Privacy First.',
+        heroDesc: 'Christmas Desktop 3D brings gentle snowfall, customizable 3D holiday ornaments, and winter scenes to your Windows desktop without altering OS files or collecting personal information.',
+        ctaPolicy: '📜 Read Privacy Policy',
+        ctaSafety: '🛡️ View Safety Design',
+        safetyHeading: '🛡️ Privacy-First Architecture',
+        safetySub: 'Transparent design aligned with Microsoft Store guidelines',
+        f1Title: 'Zero Personal Data',
+        f1Body: 'Never collects, stores, sells, or shares names, emails, location data, device IDs, or behavioral telemetry.',
+        f2Title: 'Minimal Time-Sync Only',
+        f2Body: 'Sends anonymous HTTPS HEAD requests solely to read public HTTP Date headers for accurate countdown synchronization.',
+        f3Title: '100% Local Settings',
+        f3Body: 'All 3D ornament positions, snow preferences, and theme settings stay in your local AppData folder and are easy to reset.',
+        f4Title: 'Clean Desktop Restore',
+        f4Body: 'Leaves no permanent OS or registry changes and automatically restores your original Windows wallpaper when closed.',
+        policyHeading: '📜 Privacy Policy',
+        policyUpdated: 'Last Updated: November 27, 2026',
+        metaAppK: 'Application',
+        metaPubK: 'Developer / Publisher',
+        metaPlatK: 'Supported Platform',
+        metaDateK: 'Effective / Updated Date',
+        metaDateV: 'November 27, 2026',
+        contactTitle: '📮 Contact & Support',
+        contactBody: 'For questions regarding this Privacy Policy or the App, please reach out via the Microsoft Store support link or our developer support portal (youyouboydragonOfficial).',
+        contactBtn: '💬 Support Portal (GitHub Issues)',
+        backTop: 'Back to Top',
+        navPrivacyFooter: 'Privacy Policy'
+      }
+    };
+
+    function applyLang(lang) {
+      currentLang = lang;
+      document.documentElement.lang = lang;
+      const dict = I18N[lang];
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (!dict[key]) return;
+        if (key === 'heroTitle') el.innerHTML = dict[key];
+        else el.textContent = dict[key];
+      });
+      document.getElementById('policy-ja').style.display = lang === 'ja' ? 'block' : 'none';
+      document.getElementById('policy-en').style.display = lang === 'en' ? 'block' : 'none';
+      const fxSpan = document.querySelector('#btn-fx span');
+      if (fxSpan) fxSpan.textContent = fxEnabled ? dict.fxOn : dict.fxOff;
+      updateCountdown();
+    }
+
+    document.getElementById('btn-lang').addEventListener('click', () => {
+      applyLang(currentLang === 'ja' ? 'en' : 'ja');
+    });
+
+    // 3. Live Christmas Countdown
+    function updateCountdown() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = now.getMonth();
+      const d = now.getDate();
+      const titleEl = document.getElementById('cd-title');
+      const daysEl = document.getElementById('cd-days');
+      const subEl = document.getElementById('cd-sub');
+
+      if (m === 11 && d === 25) {
+        titleEl.textContent = '🎅 MERRY CHRISTMAS!';
+        daysEl.textContent = currentLang === 'ja' ? '素敵なクリスマスを ✨' : 'Happy Holidays ✨';
+        subEl.textContent = `${m + 1}/${d}`;
+        return;
+      }
+
+      const todayStart = new Date(y, m, d, 0, 0, 0, 0);
+      let target = new Date(y, 11, 25, 0, 0, 0, 0);
+      if (todayStart.getTime() > target.getTime()) {
+        target = new Date(y + 1, 11, 25, 0, 0, 0, 0);
+      }
+      const days = Math.round((target.getTime() - todayStart.getTime()) / 86400000);
+      const nextMid = new Date(y, m, d + 1, 0, 0, 0, 0);
+      const sec = Math.max(0, Math.floor((nextMid.getTime() - now.getTime()) / 1000));
+      const hh = String(Math.floor(sec / 3600)).padStart(2, '0');
+      const mm = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
+      const ss = String(sec % 60).padStart(2, '0');
+
+      if (currentLang === 'ja') {
+        titleEl.textContent = `🎄 クリスマス (12/25) まで`;
+        daysEl.textContent = `あと ${days}日`;
+        subEl.textContent = `次の日まで ${hh}:${mm}:${ss}`;
+      } else {
+        titleEl.textContent = `🎄 Countdown to Dec 25`;
+        daysEl.textContent = `${days} Days Left`;
+        subEl.textContent = `Next day in ${hh}:${mm}:${ss}`;
+      }
+    }
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    // 4. Scroll Reveal
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) entry.target.classList.add('visible');
+        });
+      },
+      { threshold: 0.02 }
+    );
+    document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+
+    // 5. Animated Aurora + Round Snow + Cursor Sparkles + Flying Santa & 4 Reindeer
+    const canvas = document.getElementById('fx-canvas');
+    const ctx = canvas.getContext('2d');
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let fxEnabled = !reduceMotion;
+
+    const btnFx = document.getElementById('btn-fx');
+    if (!fxEnabled) btnFx.classList.remove('active');
+    btnFx.addEventListener('click', () => {
+      fxEnabled = !fxEnabled;
+      btnFx.classList.toggle('active', fxEnabled);
+      const fxSpan = btnFx.querySelector('span');
+      if (fxSpan) fxSpan.textContent = fxEnabled ? I18N[currentLang].fxOn : I18N[currentLang].fxOff;
+      if (!fxEnabled && ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+    });
+
+    const santaImg = new Image();
+    let santaImgReady = false;
+    santaImg.onload = () => { santaImgReady = santaImg.naturalWidth > 0; };
+    santaImg.src = './assets/santa-sleigh.png';
+
+    let w = window.innerWidth;
+    let h = window.innerHeight;
+    let dpr = 1;
+    function resizeCanvas() {
+      w = window.innerWidth;
+      h = window.innerHeight;
+      dpr = Math.min(1.5, window.devicePixelRatio || 1);
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    const stars = Array.from({ length: 85 }, () => ({
+      x: Math.random(),
+      y: Math.random() * 0.65,
+      r: 0.7 + Math.random() * 1.6,
+      phase: Math.random() * Math.PI * 2,
+      spd: 1.2 + Math.random() * 2.5
+    }));
+
+    const flakes = Array.from({ length: 110 }, () => ({
+      x: Math.random() * 1920,
+      y: Math.random() * 1080,
+      r: 1.6 + Math.random() * 3.1,
+      vy: 24 + Math.random() * 38,
+      vx: (Math.random() - 0.35) * 16,
+      sway: Math.random() * Math.PI * 2,
+      alpha: 0.35 + Math.random() * 0.6
+    }));
+
+    let sparkles = [];
+    let lastSparkle = { x: -999, y: -999 };
+    window.addEventListener('pointermove', (e) => {
+      if (!fxEnabled) return;
+      const dx = e.clientX - lastSparkle.x;
+      const dy = e.clientY - lastSparkle.y;
+      if (dx * dx + dy * dy < 160) return;
+      lastSparkle = { x: e.clientX, y: e.clientY };
+      const colors = ['#fde68a', '#ffffff', '#7ce7ff', '#ff7aa2', '#6ee7b7'];
+      for (let i = 0; i < 3; i++) {
+        if (sparkles.length > 90) sparkles.shift();
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 16 + Math.random() * 40;
+        sparkles.push({
+          x: e.clientX,
+          y: e.clientY,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd + 14,
+          size: 2.4 + Math.random() * 2.8,
+          life: 0,
+          max: 0.55 + Math.random() * 0.35,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rot: Math.random() * Math.PI
+        });
+      }
+    }, { passive: true });
+
+    let santaFlight = { active: true, t: 0.12, duration: 11.5 };
+    let nextSantaTimer = 14;
+    function launchSantaFlight() {
+      santaFlight = { active: true, t: -0.02, duration: 11.0 };
+      if (!fxEnabled) {
+        fxEnabled = true;
+        btnFx.classList.add('active');
+        const fxSpan = btnFx.querySelector('span');
+        if (fxSpan) fxSpan.textContent = I18N[currentLang].fxOn;
+      }
+    }
+    document.getElementById('btn-santa').addEventListener('click', launchSantaFlight);
+
+    let lastTime = performance.now();
+    function tick(now) {
+      requestAnimationFrame(tick);
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+      lastTime = now;
+      if (!fxEnabled) return;
+
+      const tSec = now / 1000;
+      ctx.clearRect(0, 0, w, h);
+
+      // Gentle Aurora Ribbon Glow
+      ctx.save();
+      const aurGrad = ctx.createLinearGradient(0, h * 0.05, w, h * 0.42);
+      aurGrad.addColorStop(0, 'rgba(34, 211, 238, 0.0)');
+      aurGrad.addColorStop(0.35, `rgba(16, 185, 129, ${(0.08 + 0.04 * Math.sin(tSec * 0.7)).toFixed(3)})`);
+      aurGrad.addColorStop(0.68, `rgba(139, 92, 246, ${(0.07 + 0.04 * Math.cos(tSec * 0.55)).toFixed(3)})`);
+      aurGrad.addColorStop(1, 'rgba(56, 189, 248, 0.0)');
+      ctx.fillStyle = aurGrad;
+      ctx.beginPath();
+      ctx.moveTo(0, h * 0.34);
+      for (let x = 0; x <= w; x += Math.max(40, Math.round(w / 14))) {
+        const yWave = h * 0.16 + Math.sin(x * 0.004 + tSec * 0.65) * 42 + Math.cos(x * 0.009 - tSec * 0.4) * 20;
+        ctx.lineTo(x, yWave);
+      }
+      ctx.lineTo(w, h * 0.48);
+      ctx.lineTo(0, h * 0.48);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      // Twinkling Background Stars
+      for (const s of stars) {
+        const a = 0.25 + 0.65 * (0.5 + 0.5 * Math.sin(tSec * s.spd + s.phase));
+        ctx.fillStyle = `rgba(255, 250, 228, ${a.toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Flying Santa & 4 Single-File Reindeer across top sky
+      if (santaFlight.active) {
+        santaFlight.t += dt / santaFlight.duration;
+        if (santaFlight.t > 1.15) {
+          santaFlight.active = false;
+          nextSantaTimer = 16;
+        } else {
+          const spriteW = Math.min(340, Math.max(200, Math.round(w * 0.24)));
+          const asp = santaImgReady && santaImg.naturalHeight > 0 ? santaImg.naturalWidth / santaImg.naturalHeight : 2.25;
+          const spriteH = spriteW / asp;
+          const sx = -spriteW * 0.6 + (w + spriteW * 1.2) * santaFlight.t;
+          const sy = Math.max(66, h * 0.13) + Math.sin(santaFlight.t * Math.PI * 3.0) * 18;
+
+          if (santaImgReady) {
+            ctx.save();
+            ctx.translate(sx, sy);
+            ctx.rotate(Math.cos(santaFlight.t * Math.PI * 3.0) * 0.04);
+            ctx.globalAlpha = 0.94;
+            ctx.drawImage(santaImg, -spriteW * 0.5, -spriteH * 0.5, spriteW, spriteH);
+            // Red nose glow halo
+            const noseX = spriteW * 0.46;
+            const noseY = -spriteH * 0.16;
+            const rg = ctx.createRadialGradient(noseX, noseY, 1, noseX, noseY, 16);
+            rg.addColorStop(0, 'rgba(255, 60, 90, 0.95)');
+            rg.addColorStop(1, 'rgba(255, 40, 80, 0)');
+            ctx.fillStyle = rg;
+            ctx.beginPath();
+            ctx.arc(noseX, noseY, 16, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+          if (Math.random() < 0.55) {
+            sparkles.push({
+              x: sx - spriteW * 0.34,
+              y: sy + (Math.random() - 0.5) * 16,
+              vx: -28 - Math.random() * 40,
+              vy: (Math.random() - 0.5) * 20,
+              size: 2.3 + Math.random() * 2.5,
+              life: 0,
+              max: 0.7,
+              color: Math.random() < 0.5 ? '#fde047' : '#ffffff',
+              rot: Math.random() * Math.PI
+            });
+          }
+        }
+      } else {
+        nextSantaTimer -= dt;
+        if (nextSantaTimer <= 0) {
+          santaFlight = { active: true, t: -0.05, duration: 11.5 };
+        }
+      }
+
+      // Soft Round Falling Snowflakes
+      for (const f of flakes) {
+        f.y += f.vy * dt;
+        f.x += (f.vx + Math.sin(tSec * 1.3 + f.sway) * 14) * dt;
+        if (f.y > h + 10) {
+          f.y = -10;
+          f.x = Math.random() * w;
+        }
+        if (f.x > w + 10) f.x = -10;
+        if (f.x < -10) f.x = w + 10;
+
+        const g = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r * 1.9);
+        g.addColorStop(0, `rgba(255, 255, 255, ${f.alpha.toFixed(2)})`);
+        g.addColorStop(0.55, `rgba(232, 245, 255, ${(f.alpha * 0.55).toFixed(2)})`);
+        g.addColorStop(1, 'rgba(220, 240, 255, 0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r * 1.9, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Starlight Sparkles (Cursor & Sleigh)
+      const nextSp = [];
+      for (const sp of sparkles) {
+        sp.life += dt;
+        if (sp.life >= sp.max) continue;
+        sp.x += sp.vx * dt;
+        sp.y += sp.vy * dt;
+        sp.rot += 4 * dt;
+        const p = 1 - sp.life / sp.max;
+        const r = sp.size * (0.4 + 0.7 * p);
+        ctx.save();
+        ctx.globalAlpha = p * 0.9;
+        ctx.translate(sp.x, sp.y);
+        ctx.rotate(sp.rot);
+        ctx.fillStyle = sp.color;
+        ctx.beginPath();
+        for (let k = 0; k < 4; k++) {
+          const a = (k * Math.PI) / 2;
+          const ox = Math.cos(a) * r * 1.9;
+          const oy = Math.sin(a) * r * 1.9;
+          const ix = Math.cos(a + Math.PI / 4) * r * 0.42;
+          const iy = Math.sin(a + Math.PI / 4) * r * 0.42;
+          if (k === 0) ctx.moveTo(ox, oy);
+          else ctx.lineTo(ox, oy);
+          ctx.lineTo(ix, iy);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+        nextSp.push(sp);
+      }
+      sparkles = nextSp;
+    }
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>
